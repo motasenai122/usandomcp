@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notificação</title>
+  <meta name="description" content="Clique no botão para receber uma notificação instantânea no seu navegador." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --accent: hsl(262, 83%, 68%);
+      --accent-glow: hsl(262, 83%, 58%);
+      --accent-soft: hsl(262, 83%, 78%);
+      --bg-deep: hsl(240, 20%, 6%);
+      --bg-mid: hsl(240, 15%, 10%);
+      --glass: hsla(255, 30%, 18%, 0.55);
+      --glass-border: hsla(255, 60%, 70%, 0.15);
+      --text: hsl(240, 20%, 92%);
+      --text-muted: hsl(240, 10%, 60%);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bg-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.35;
+      animation: drift 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .bg-blob:nth-child(1) {
+      width: 500px; height: 500px;
+      background: hsl(262, 80%, 50%);
+      top: -150px; left: -100px;
+      animation-duration: 14s;
+    }
+    .bg-blob:nth-child(2) {
+      width: 400px; height: 400px;
+      background: hsl(190, 80%, 45%);
+      bottom: -100px; right: -80px;
+      animation-duration: 10s;
+      animation-delay: -4s;
+    }
+    .bg-blob:nth-child(3) {
+      width: 300px; height: 300px;
+      background: hsl(320, 80%, 55%);
+      bottom: 30%; left: 10%;
+      animation-duration: 16s;
+      animation-delay: -8s;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 28px;
+      padding: 60px 56px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      box-shadow:
+        0 0 0 1px var(--glass-border),
+        0 32px 80px hsla(240, 20%, 3%, 0.6);
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .icon-ring {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), hsl(210, 80%, 60%));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 0 40px hsla(262, 83%, 68%, 0.5);
+      animation: pulse-ring 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 30px hsla(262,83%,68%,0.4); }
+      50%       { box-shadow: 0 0 60px hsla(262,83%,68%,0.7); }
+    }
+
+    .card h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-soft));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    #notify-btn {
+      position: relative;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      padding: 18px 52px;
+      border-radius: 999px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #fff;
+      background: linear-gradient(135deg, hsl(158, 75%, 42%) 0%, hsl(186, 85%, 50%) 100%);
+      box-shadow:
+        0 8px 32px hsla(158, 75%, 35%, 0.55),
+        inset 0 1px 0 hsla(160, 100%, 100%, 0.2);
+      transition:
+        transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+      overflow: hidden;
+    }
+
+    #notify-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, hsla(255,100%,100%,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    #notify-btn:hover {
+      transform: scale(1.06) translateY(-2px);
+      box-shadow:
+        0 16px 48px hsla(158, 75%, 35%, 0.7),
+        inset 0 1px 0 hsla(160, 100%, 100%, 0.25);
+      filter: brightness(1.1);
+    }
+    #notify-btn:hover::before { opacity: 1; }
+    #notify-btn:active {
+      transform: scale(0.97) translateY(1px);
+      box-shadow: 0 4px 16px hsla(158, 75%, 35%, 0.4);
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: hsla(255, 100%, 100%, 0.3);
+      transform: scale(0);
+      animation: ripple-anim 0.55s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    #status {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      min-height: 20px;
+      transition: color 0.3s;
+    }
+    #status.granted  { color: hsl(145, 65%, 55%); }
+    #status.denied   { color: hsl(0, 70%, 60%); }
+    #status.sent     { color: var(--accent-soft); }
+  </style>
+</head>
+<body>
+
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+  <div class="bg-blob"></div>
+
+  <div class="card">
+    <div class="icon-ring">🔔</div>
+    <div>
+      <h1>Notificações</h1>
+      <p>Pressione o botão abaixo para receber uma notificação instantânea.</p>
+    </div>
+    <button id="notify-btn">Enviar Notificação</button>
+    <span id="status">Aguardando permissão…</span>
+  </div>
+
+  <script>
+    const btn    = document.getElementById('notify-btn');
+    const status = document.getElementById('status');
+
+    function atualizarStatus(perm) {
+      status.className = '';
+      if (perm === 'granted') {
+        status.textContent = '✅ Permissão concedida — pronto para notificar!';
+        status.classList.add('granted');
+      } else if (perm === 'denied') {
+        status.textContent = '🚫 Permissão negada — habilite nas configurações do navegador.';
+        status.classList.add('denied');
+      } else {
+        status.textContent = 'Aguardando permissão do navegador…';
+      }
+    }
+
+    if (!('Notification' in window)) {
+      status.textContent = '⚠️ Seu navegador não suporta notificações.';
+    } else {
+      atualizarStatus(Notification.permission);
+    }
+
+    btn.addEventListener('click', function(e) {
+      // Ripple
+      const ripple = document.createElement('span');
+      ripple.classList.add('ripple');
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width  = ripple.style.height = size + 'px';
+      ripple.style.left   = e.clientX - rect.left - size / 2 + 'px';
+      ripple.style.top    = e.clientY - rect.top  - size / 2 + 'px';
+      btn.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+
+      enviarNotificacao();
+    });
+
+    async function enviarNotificacao() {
+      if (!('Notification' in window)) {
+        alert('Seu navegador não suporta notificações.');
+        return;
+      }
+
+      let permissao = Notification.permission;
+
+      if (permissao === 'default') {
+        permissao = await Notification.requestPermission();
+        atualizarStatus(permissao);
+      }
+
+      if (permissao === 'granted') {
+        new Notification('🎉 Notificação enviada!', {
+          body: 'Você clicou no botão com sucesso. Tudo funcionando perfeitamente!',
+          icon: 'https://em-content.zobj.net/source/google/387/bell_1f514.png',
+        });
+        status.textContent = '📨 Notificação enviada com sucesso!';
+        status.className = 'sent';
+        setTimeout(() => atualizarStatus('granted'), 3000);
+      } else if (permissao === 'denied') {
+        atualizarStatus(permissao);
+      }
+    }
+  </script>
+</body>
+</html>
